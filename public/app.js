@@ -1,0 +1,8 @@
+const root=document.documentElement,theme=document.querySelector('#theme'),q=document.querySelector('#q'),cards=document.querySelector('#cards'),empty=document.querySelector('#empty'),count=document.querySelector('#count');
+theme.onclick=()=>{root.classList.toggle('dark');localStorage.setItem('vve-theme',root.classList.contains('dark')?'dark':'light');theme.textContent=root.classList.contains('dark')?'☀':'☾'};
+if(localStorage.getItem('vve-theme')==='dark'){root.classList.add('dark');theme.textContent='☀'}
+let sites=[];
+function render(){const term=q.value.trim().toLowerCase(),shown=sites.filter(s=>(s.name+' '+s.description).toLowerCase().includes(term));cards.innerHTML=shown.map(s=>`<article class="card">${s.image?`<img class="thumb" src="${esc(s.image)}" alt="">`:`<div class="initial">${esc((s.name||'?').slice(0,1).toUpperCase())}</div>`}<h2>${esc(s.name)}</h2><p>${esc(s.description||'')}</p><a class="visit" href="/api/click/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Visit Website ↗</a></article>`).join('');empty.hidden=shown.length!==0;count.textContent=`${shown.length} website${shown.length===1?'':'s'}`;}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+q.addEventListener('input',render);
+Promise.all([fetch('/api/sites').then(r=>r.json()),fetch('/api/config').then(r=>r.json())]).then(([data,cfg])=>{sites=data.sites||[];if(cfg.telegram_url){const a=document.querySelector('#telegram');a.href=cfg.telegram_url;a.hidden=false}render()}).catch(()=>{count.textContent='Unable to load websites right now.'});
