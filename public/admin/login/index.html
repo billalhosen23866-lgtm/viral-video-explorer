@@ -1,1 +1,20 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Sign In</title><link rel="stylesheet" href="/style.css"></head><body><main style="max-width:480px"><h1>Admin sign in</h1><form id="f" class="card"><label>Password<input id="p" type="password" required style="display:block;width:100%;padding:12px;margin:8px 0 16px"></label><button class="visit" type="submit">Sign in</button><p id="msg"></p></form></main><script>document.querySelector('#f').onsubmit=async e=>{e.preventDefault();let r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.querySelector('#p').value})});let d=await r.json();if(d.ok)location.href='/admin/';else document.querySelector('#msg').textContent='Sign-in failed.'}</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Sign In</title><link rel="stylesheet" href="/style.css"></head><body><main style="max-width:480px"><h1>Admin sign in</h1><form id="f" class="card"><label>Password<input id="p" type="password" required style="display:block;width:100%;padding:12px;margin:8px 0 16px"></label><button class="visit" type="submit">Sign in</button><p id="msg"></p></form></main><script>
+document.querySelector('#f').onsubmit=async e=>{
+ e.preventDefault();
+ const msg=document.querySelector('#msg');
+ msg.textContent='Checking...';
+ try {
+  const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.querySelector('#p').value})});
+  const d=await r.json();
+  if(d.ok){location.href='/admin/';return;}
+  const messages={
+   ADMIN_PASSWORD_NOT_CONFIGURED:'Cloudflare-এ ADMIN_PASSWORD পাওয়া যাচ্ছে না।',
+   PASSWORD_MISMATCH:'পাসওয়ার্ড মিলছে না।',
+   SESSION_SECRET_NOT_CONFIGURED:'Cloudflare-এ SESSION_SECRET পাওয়া যাচ্ছে না।',
+   SESSION_CREATION_FAILED:'সেশন তৈরি হচ্ছে না। Cloudflare সেটিংস পরীক্ষা করতে হবে।',
+   INVALID_REQUEST:'অনুরোধে সমস্যা হয়েছে। আবার চেষ্টা করুন।'
+  };
+  msg.textContent=messages[d.code]||('Login error: '+(d.code||r.status));
+ } catch { msg.textContent='সার্ভারের সঙ্গে যোগাযোগ করা যাচ্ছে না।'; }
+};
+</script></body></html>
